@@ -7,9 +7,12 @@ y = np.repeat(y, 6, axis=0)
 y = np.transpose(y)
 flawed_ply = np.array([0, 0, 0.1, 0.5, 0.1, 0])
 defect_index = 2
+is_concave = True
 
 ####### METHOD ######
-def apply_ondulation(y, flawed_ply, defect_index):
+def apply_ondulation(y, flawed_ply, defect_index, is_concave : bool):
+    if is_concave == True:
+        flawed_ply = -1 * flawed_ply
     alpha = 0.55
     counter = defect_index
     while counter < np.size(y,0):
@@ -20,5 +23,5 @@ def apply_ondulation(y, flawed_ply, defect_index):
     return y
 
 ####### OUTPUT ######
-result = apply_ondulation(y, flawed_ply, defect_index)
+result = apply_ondulation(y, flawed_ply, defect_index, is_concave)
 print(result)

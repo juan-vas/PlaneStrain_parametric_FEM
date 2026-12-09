@@ -11,7 +11,7 @@ import materials as m
 
 ################ INPUT #################
 # workspace = r"C:\Users\juanv\Documents\Work\01 Politecnico de Madrid\99 TFM\05 Virtual Experiments\\"
-workspace = r"C:\Users\juanv\Documents\Work\01 Politecnico de Madrid\99 TFM\09 Fiber Volume Fraction\\"
+workspace = r"C:\Users\juanv\Documents\Work\01 Politecnico de Madrid\99 TFM\17 Gap Comparison\\"
 optistruct_exec = r'C:\Program Files\Altair\2026.1\hwsolvers\scripts\optistruct.bat'
 material = m.hexply_8552_ud
 
@@ -23,13 +23,14 @@ material = m.hexply_8552_ud
 # 6) Spread-tow (16): [45/0/-45/90/-45/0/45/90]s
 laminate_choice = 1
 
-ply_with_defect_index = 3
+ply_with_defect_index = 7
 defect_width = 0.0
 # Defect Type
-## Ondulation   : 0
-## Gap          : 1
+## Ondulation Convex   : 0
+## Ondulation Concave  : 1
+## Gap                 : 2
 defect_type = 0
-
+#
 ############### METHOD #################
 experiment_label = "Laminate_%02d_Defect_%d_at_%02d_w_%.2f"%(laminate_choice, defect_type, ply_with_defect_index, defect_width)
 target_directory = cd.create_directory(workspace, experiment_label)
@@ -38,10 +39,10 @@ number_of_plies = len(laminate_sequence)
 flawed_laminate = make_geometry(target_directory, number_of_plies, ply_with_defect_index, defect_width, defect_type)
 base_material = create_material(material_dict= material, ply_thickness=flawed_laminate.ply_thickness)
 filename = write_bdf(flawed_laminate, target_directory, laminate_sequence, base_material)
-ro.run_optistruct_analysis(bdf_file_path= filename,
-                           output_dir= target_directory,
-                           optistruct_exec= optistruct_exec)
-unified_results = start_postprocess(flawed_laminate, target_directory, laminate_choice, experiment_label)
+# ro.run_optistruct_analysis(bdf_file_path= filename,
+#                            output_dir= target_directory,
+#                            optistruct_exec= optistruct_exec)
+# unified_results = start_postprocess(flawed_laminate, target_directory, laminate_choice, experiment_label)
 
 
 ############# OUTPUT ################

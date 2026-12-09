@@ -12,7 +12,7 @@ from main_batch_version import create_batch
 
 Laminate = np.arange(1, 7, 1, dtype= int)
 Laminate = [int(x) for x in Laminate]
-defect_type = 0
+defect_type = 1
 defect_width_span = np.arange(0.2, 2.4, 0.2, dtype= float)
 
 

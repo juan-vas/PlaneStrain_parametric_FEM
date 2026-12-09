@@ -2,7 +2,7 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
-#
+
 ############# FUNCTIONS: GEOMETRY ##############
 def check_input_validity(number_of_plies, ply_index, defect_width, defect_type : int):
     if not isinstance(number_of_plies, int):
@@ -26,7 +26,7 @@ def check_input_validity(number_of_plies, ply_index, defect_width, defect_type :
         print("Unvalid Input: Defect width needs to be 0 < x < 5 mm")
         sys.exit()
 
-    if not ((defect_type == 0) or (defect_type == 1)):
+    if not ((defect_type == 0) or (defect_type == 1) or (defect_type == 2)):
         print("Unvalid Input: Unvalid defect type code")
         sys.exit()
     
@@ -47,7 +47,9 @@ def get_max_ondulation(x, gap_width):
     result = y * amplitude
     return result
 
-def apply_ondulation(y, flawed_ply, defect_index):
+def apply_ondulation(y, flawed_ply, defect_index, is_concave : bool):
+    if is_concave == True:
+        flawed_ply = -1 * flawed_ply
     alpha = 0.55
     counter = defect_index
     while counter < np.size(y,0):
@@ -116,10 +118,75 @@ def create_auxiliary_gap_curves(ax: Axes, x, ply_with_defect_index, ply_thicknes
     y1_right = np.ones(np.size(x_right)) * height_1
     y2_left = np.ones(np.size(x_left)) * height_2
     y2_right = np.ones(np.size(x_right)) * height_2
+    gap_ply_aux_left = np.array([[x_left], [y1_left], [y2_left]])
+    gap_ply_aux_right = np.array([[x_right], [y1_right], [y2_right]])
     ax.plot(x_left, y1_left, color = "k", linewidth = 0.3)
     ax.plot(x_right, y1_right, color = "k", linewidth = 0.3)
     ax.plot(x_left, y2_left, color = "k", linewidth = 0.3)
     ax.plot(x_right, y2_right, color = "k", linewidth = 0.3)
+    aux_gap = [x_left, y1_left, y2_left, x_right, y1_right, y2_right]
+    return aux_gap
+
+def split_bezier(x_curve:list, y_curve:list):
+    tip = max(x_curve)
+    isleft = True
+    if (tip == x_curve[0]) | (tip == x_curve[-1]):
+        tip = min(x_curve)
+        isleft = False
+    x_curve_A = []
+    y_curve_A = []
+    x_curve_B = []
+    y_curve_B = []
+    n_points = len(x_curve)
+    counter = 0
+    while counter < (n_points - 1):
+        if x_curve[counter] == tip:
+            x_curve_A.append(x_curve[counter])
+            y_curve_A.append(y_curve[counter])
+            x_curve_B.append(x_curve[counter])
+            y_curve_B.append(y_curve[counter])
+            counter += 1
+        elif x_curve[counter] > x_curve[counter + 1]:
+            x_curve_A.append(x_curve[counter])
+            y_curve_A.append(y_curve[counter])
+            counter += 1
+        else:
+            x_curve_B.append(x_curve[counter])
+            y_curve_B.append(y_curve[counter])
+            counter += 1
+    if isleft == False:
+        x_curve_A, x_curve_B = x_curve_B, x_curve_A
+        y_curve_A, y_curve_B = y_curve_B, y_curve_A
+    return x_curve_A, y_curve_A, x_curve_B, y_curve_B
+
+######################### METHOD ##################################
+# Get the nodes of interest for curves 101 & 102
+def get_nodes_of_interest(x_original_line : list, y_original_line : list, num_points):
+    num_points_original = len(x_original_line) - 1
+    new_line_indexes = np.round(np.linspace(0, num_points_original, num_points))
+    new_line_indexes = [int(x) for x in new_line_indexes]
+    x_new_line = np.array(x_original_line)[new_line_indexes]
+    y_new_line = np.array(y_original_line)[new_line_indexes]
+    return x_new_line, y_new_line
+
+# Define the points of interaction between curve_98 and curves 101 & 102
+def interpolate_gap_curves(x_positions, x_curve, y_curve, add_points = 0):
+    new_x_positions = [x_curve[-1]]
+    number_of_intersections = 0
+    for point in x_positions:
+        if (point <= max(x_curve)) & (point >= min(x_curve)):
+            new_x_positions.append(point)
+            number_of_intersections += 1
+    new_x_positions.append(x_curve[0])
+    new_x_positions = np.array(new_x_positions)
+    x_curve = np.array(x_curve)
+    y_curve = np.array(y_curve)
+    sort_indices = np.argsort(x_curve)
+    x = x_curve[sort_indices]
+    y = y_curve[sort_indices]
+    new_x_positions, new_y_positions = get_nodes_of_interest(x, y, number_of_intersections + add_points)
+    # print(number_of_intersections)
+    return new_x_positions, new_y_positions
 
 def plot_line_between_bezier(ax, x_left : np.ndarray, y_left : np.ndarray, x_right : np.ndarray, y_right :np.ndarray):
     index_point_1 = np.argmax(x_left)
@@ -128,5 +195,8 @@ def plot_line_between_bezier(ax, x_left : np.ndarray, y_left : np.ndarray, x_rig
     y_point_1 = y_left[index_point_1]
     x_point_2 = x_right[index_point_2]
     y_point_2 = y_right[index_point_2]
+    x_curve_109 = [x_point_1, x_point_2]
+    y_curve_109 = [y_point_1, y_point_2]
     ax.plot([x_point_1, x_point_2], [y_point_1, y_point_2], color = "k", linewidth = 0.3)
+    return x_curve_109, y_curve_109
 

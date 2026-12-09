@@ -11,7 +11,7 @@ from start_postprocess.start_postprocess import start_postprocess
 import materials as m
 
 ################ INPUT #################
-workspace = r"C:\Users\juanv\Documents\Work\01 Politecnico de Madrid\99 TFM\12 Results 261016\\"
+workspace = r"C:\Users\juanv\Documents\Work\01 Politecnico de Madrid\99 TFM\14 Results 261030\\"
 optistruct_exec = r'C:\Program Files\Altair\2026.1\hwsolvers\scripts\optistruct.bat'
 material = m.hexply_8552_ud
 
